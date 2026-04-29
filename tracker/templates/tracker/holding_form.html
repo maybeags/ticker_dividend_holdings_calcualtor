@@ -1,0 +1,4 @@
+{% extends "tracker/_form.html" %}
+{% block title %}{% if form.instance.pk %}Edit{% else %}New{% endif %} Holding{% endblock %}
+{% block form_title %}{% if form.instance.pk %}Edit Holding{% else %}New Holding{% endif %}{% endblock %}
+{% block cancel_url %}{% url 'tracker:holding_list' %}{% endblock %}

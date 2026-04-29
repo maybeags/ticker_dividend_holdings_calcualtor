@@ -1,0 +1,4 @@
+{% extends "tracker/_form.html" %}
+{% block title %}{% if form.instance.pk %}Edit{% else %}New{% endif %} Ticker{% endblock %}
+{% block form_title %}{% if form.instance.pk %}Edit Ticker{% else %}New Ticker{% endif %}{% endblock %}
+{% block cancel_url %}{% url 'tracker:ticker_list' %}{% endblock %}

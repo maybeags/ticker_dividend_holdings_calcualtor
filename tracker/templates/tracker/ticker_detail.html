@@ -1,0 +1,73 @@
+{% extends "tracker/base.html" %}
+{% block title %}{{ ticker.symbol }} — Ticker{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">{{ ticker.symbol }} <small class="text-muted fs-5">{{ ticker.name }}</small></h2>
+    <div>
+        <a class="btn btn-outline-secondary" href="{% url 'tracker:ticker_update' ticker.pk %}">Edit</a>
+        <a class="btn btn-outline-danger" href="{% url 'tracker:ticker_delete' ticker.pk %}">Delete</a>
+        <a class="btn btn-outline-primary" href="{% url 'tracker:ticker_list' %}">Back</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="card shadow-sm"><div class="card-body">
+        <div class="kpi-label">Current Price</div><div class="kpi">${{ ticker.current_price|floatformat:2 }}</div>
+    </div></div></div>
+    <div class="col-md-3"><div class="card shadow-sm"><div class="card-body">
+        <div class="kpi-label">Annual Div/Share</div><div class="kpi">${{ ticker.annual_dividend_per_share|floatformat:4 }}</div>
+    </div></div></div>
+    <div class="col-md-3"><div class="card shadow-sm"><div class="card-body">
+        <div class="kpi-label">Yield</div><div class="kpi">{{ ticker.current_yield|floatformat:2 }}%</div>
+    </div></div></div>
+    <div class="col-md-3"><div class="card shadow-sm"><div class="card-body">
+        <div class="kpi-label">Shares Held</div><div class="kpi">{{ ticker.total_shares|floatformat:4 }}</div>
+    </div></div></div>
+</div>
+
+{% if ticker.notes %}<div class="card shadow-sm mb-4"><div class="card-body"><strong>Notes:</strong> {{ ticker.notes|linebreaksbr }}</div></div>{% endif %}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header">Dividend History</div>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead><tr><th>Pay Date</th><th>Ex Date</th><th class="text-end">Amount/Share</th><th>Frequency</th><th class="text-end">Annualized</th></tr></thead>
+            <tbody>
+                {% for d in ticker.dividends.all %}
+                <tr>
+                    <td>{{ d.pay_date }}</td>
+                    <td>{{ d.ex_date }}</td>
+                    <td class="text-end">${{ d.amount_per_share|floatformat:4 }}</td>
+                    <td>{{ d.get_frequency_display }}</td>
+                    <td class="text-end">${{ d.annualized|floatformat:4 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-3">No dividends recorded for this ticker.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header">Holdings</div>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead><tr><th>Purchase Date</th><th class="text-end">Shares</th><th class="text-end">Cost Basis</th><th class="text-end">Total Cost</th><th class="text-end">Monthly Income</th></tr></thead>
+            <tbody>
+                {% for h in ticker.holdings.all %}
+                <tr>
+                    <td>{{ h.purchase_date }}</td>
+                    <td class="text-end">{{ h.shares|floatformat:4 }}</td>
+                    <td class="text-end">${{ h.cost_basis|floatformat:2 }}</td>
+                    <td class="text-end">${{ h.total_cost|floatformat:2 }}</td>
+                    <td class="text-end text-success">${{ h.monthly_income|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-3">No holdings for this ticker.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

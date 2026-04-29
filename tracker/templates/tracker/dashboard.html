@@ -1,0 +1,110 @@
+{% extends "tracker/base.html" %}
+{% block title %}Dashboard — Dividend Tracker{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Portfolio Dashboard</h2>
+    <div>
+        <a class="btn btn-outline-primary btn-sm" href="{% url 'tracker:ticker_create' %}">+ Ticker</a>
+        <a class="btn btn-outline-primary btn-sm" href="{% url 'tracker:holding_create' %}">+ Holding</a>
+        <a class="btn btn-outline-primary btn-sm" href="{% url 'tracker:dividend_create' %}">+ Dividend</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm"><div class="card-body">
+            <div class="kpi-label">Monthly Income</div>
+            <div class="kpi text-success">${{ monthly_income|floatformat:2 }}</div>
+        </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm"><div class="card-body">
+            <div class="kpi-label">Annual Income</div>
+            <div class="kpi">${{ annual_income|floatformat:2 }}</div>
+        </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm"><div class="card-body">
+            <div class="kpi-label">Market Value</div>
+            <div class="kpi">${{ market_value|floatformat:2 }}</div>
+        </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm"><div class="card-body">
+            <div class="kpi-label">Total Cost</div>
+            <div class="kpi">${{ total_cost|floatformat:2 }}</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm"><div class="card-body">
+            <div class="kpi-label">Portfolio Yield (current)</div>
+            <div class="kpi">{{ portfolio_yield|floatformat:2 }}%</div>
+        </div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm"><div class="card-body">
+            <div class="kpi-label">Yield on Cost</div>
+            <div class="kpi">{{ yield_on_cost|floatformat:2 }}%</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header">Holdings</div>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Ticker</th><th class="text-end">Shares</th>
+                    <th class="text-end">Cost Basis</th><th class="text-end">Price</th>
+                    <th class="text-end">Market Value</th>
+                    <th class="text-end">Annual Income</th>
+                    <th class="text-end">Monthly Income</th>
+                    <th class="text-end">YoC</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in holdings %}
+                <tr>
+                    <td><a href="{% url 'tracker:ticker_detail' h.ticker.pk %}">{{ h.ticker.symbol }}</a></td>
+                    <td class="text-end">{{ h.shares|floatformat:4 }}</td>
+                    <td class="text-end">${{ h.cost_basis|floatformat:2 }}</td>
+                    <td class="text-end">${{ h.ticker.current_price|floatformat:2 }}</td>
+                    <td class="text-end">${{ h.market_value|floatformat:2 }}</td>
+                    <td class="text-end">${{ h.annual_income|floatformat:2 }}</td>
+                    <td class="text-end text-success">${{ h.monthly_income|floatformat:2 }}</td>
+                    <td class="text-end">{{ h.yield_on_cost|floatformat:2 }}%</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" class="text-center text-muted py-4">No holdings yet. <a href="{% url 'tracker:holding_create' %}">Add one →</a></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header">Upcoming / Recent Dividend Pay Dates</div>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead><tr><th>Ticker</th><th>Pay Date</th><th>Ex Date</th><th class="text-end">Amount/Share</th><th>Frequency</th></tr></thead>
+            <tbody>
+                {% for d in upcoming_dividends %}
+                <tr>
+                    <td>{{ d.ticker.symbol }}</td>
+                    <td>{{ d.pay_date }}</td>
+                    <td>{{ d.ex_date }}</td>
+                    <td class="text-end">${{ d.amount_per_share|floatformat:4 }}</td>
+                    <td>{{ d.get_frequency_display }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No dividends recorded.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

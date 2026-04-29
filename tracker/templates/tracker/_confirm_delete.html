@@ -1,0 +1,18 @@
+{% extends "tracker/base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-danger">
+            <div class="card-body">
+                <h4>{% block delete_title %}Delete?{% endblock %}</h4>
+                <p>Are you sure you want to delete <strong>{{ object }}</strong>? This cannot be undone.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <a class="btn btn-outline-secondary" href="{% block cancel_url %}{% endblock %}">Cancel</a>
+                    <button class="btn btn-danger" type="submit">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
